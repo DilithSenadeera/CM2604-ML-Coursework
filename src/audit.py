@@ -45,9 +45,6 @@ def main():
     threshold = report["threshold"]
     with np.load(PROJECT_ROOT / "data" / "test_predictions.npz") as saved:
         np.testing.assert_array_equal(saved["customer_id"], test["customerID"])
-        np.testing.assert_array_equal(saved["labels"], test["Churn"])
-        np.testing.assert_array_equal(saved["gender"], test["gender"])
-        np.testing.assert_array_equal(saved["senior_citizen"], test["SeniorCitizen"])
         model_index = list(saved["model_names"]).index(nominee)
         predicted = (saved["probabilities"][model_index] >= threshold).astype(int)
 

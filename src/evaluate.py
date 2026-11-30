@@ -44,6 +44,7 @@ def make_figure(labels, probabilities, nominee):
 
 
 def main():
+    warnings.simplefilter("error", ConvergenceWarning)
     tuning_bytes = TUNING_FILE.read_bytes()
     tuning = json.loads(tuning_bytes)
     if sha256(DATA_FILE.read_bytes()).hexdigest() != tuning["data_sha256"]:
@@ -79,9 +80,7 @@ def main():
             parameters = tuning["models"][name]["selected"]["parameters"]
             settings["tuned"] = clone(baseline).set_params(**parameters)
         for setting, pipeline in settings.items():
-            with warnings.catch_warnings():
-                warnings.simplefilter("error", ConvergenceWarning)
-                pipeline.fit(train_features, train_labels)
+            pipeline.fit(train_features, train_labels)
             label = f"{name} {setting}"
             probabilities[label] = pipeline.predict_proba(test_features)[:, 1]
             scores = score_probabilities(test_labels, probabilities[label])
@@ -94,9 +93,6 @@ def main():
     np.savez(
         PROJECT_ROOT / "data" / "test_predictions.npz",
         customer_id=test["customerID"].to_numpy(dtype=str),
-        labels=test_labels.to_numpy(),
-        gender=test["gender"].to_numpy(dtype=str),
-        senior_citizen=test["SeniorCitizen"].to_numpy(dtype=str),
         model_names=np.array(list(probabilities)),
         probabilities=np.array(list(probabilities.values())),
     )
