@@ -29,6 +29,7 @@ TUNING_FILE = PROJECT_ROOT / "results" / "tuning.json"
 
 
 def main():
+    warnings.simplefilter("error", ConvergenceWarning)
     baseline = json.loads((PROJECT_ROOT / "results" / "baseline.json").read_text())
     data_hash = sha256(DATA_FILE.read_bytes()).hexdigest()
     if data_hash != baseline["data_sha256"]:
@@ -56,9 +57,7 @@ def main():
             pipeline, PARAMETER_GRIDS[name], scoring="average_precision", cv=folds,
             refit=False, return_train_score=True, error_score="raise", n_jobs=1,
         )
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", ConvergenceWarning)
-            search.fit(features, labels)
+        search.fit(features, labels)
 
         candidates = []
         for index, parameters in enumerate(search.cv_results_["params"]):
@@ -78,13 +77,12 @@ def main():
         # The first candidate is the baseline, so an exact tie keeps the baseline.
         baseline_ap = [fold["average_precision"] for fold in baseline["models"][name]["fold_scores"]]
         np.testing.assert_allclose(candidates[0]["validation_ap"], baseline_ap, rtol=0, atol=1e-12)
-        selected_index = int(np.argmax([candidate["mean_validation_ap"] for candidate in candidates]))
+        selected = max(candidates, key=lambda candidate: candidate["mean_validation_ap"])
         results["models"][name] = {
-            "selected_index": selected_index,
-            "selected": candidates[selected_index],
+            "selected": selected,
             "candidates": candidates,
         }
-        print(f"Selected {candidates[selected_index]['parameters']}", flush=True)
+        print(f"Selected {selected['parameters']}", flush=True)
 
     results["nominated_model"] = max(
         results["models"], key=lambda name: results["models"][name]["selected"]["mean_validation_ap"]

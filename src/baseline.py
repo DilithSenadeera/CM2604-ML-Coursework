@@ -21,6 +21,8 @@ METRICS = ["average_precision", "roc_auc", "precision", "recall", "f1", "accurac
 
 
 def main():
+    # Stop the experiment if a model fails to converge.
+    warnings.simplefilter("error", ConvergenceWarning)
     customers, _ = load_data()
     development, reserved = split_data(customers)
     features = development[FEATURE_COLUMNS]
@@ -50,10 +52,7 @@ def main():
 
             # Start with an unfitted pipeline so each fold learns its own preprocessing.
             fitted = clone(pipeline)
-            # A failed optimisation must be fixed before accepting any scores.
-            with warnings.catch_warnings():
-                warnings.simplefilter("error", ConvergenceWarning)
-                fitted.fit(train_features, train_labels)
+            fitted.fit(train_features, train_labels)
 
             # Column 1 is the probability of churn because labels are encoded as 0 and 1.
             probabilities = fitted.predict_proba(validation_features)[:, 1]
@@ -80,7 +79,6 @@ def main():
             confusion_totals[count] = sum(fold[count] for fold in fold_results)
 
         results["models"][name] = {
-            "classifier_parameters": pipeline.named_steps["classifier"].get_params(),
             "fold_scores": fold_results,
             "summary": summary,
             "validation_confusion_totals": confusion_totals,

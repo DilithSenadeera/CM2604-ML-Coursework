@@ -1,22 +1,22 @@
-"""Targeted checks for threshold consistency and preprocessing leakage."""
+"""Checks for preprocessing, model comparisons and subgroup metrics."""
 
-import unittest
 import sys
+import unittest
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import ParameterGrid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from churn_data import CATEGORICAL_COLUMNS, NUMERIC_COLUMNS
 from models import baseline_models, score_probabilities
-from sklearn.model_selection import ParameterGrid
 from tune import PARAMETER_GRIDS
 from audit import group_errors
 
 
-class BaselineChecks(unittest.TestCase):
+class CourseworkChecks(unittest.TestCase):
     def test_subgroup_rates_and_undefined_denominators(self):
         counts = group_errors([0, 0, 1, 1], [0, 1, 0, 1], ["A"] * 4)["A"]
         self.assertEqual(counts["customers"], 4)

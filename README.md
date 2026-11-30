@@ -33,7 +33,7 @@ Download version 1 of BlastChar's Telco Customer Churn dataset and extract `WA_F
 .\.venv\Scripts\python.exe src/audit.py
 ```
 
-The exploratory analysis writes `results/training-eda.png`. The baseline comparison writes `results/baseline.json`, including settings, fold scores and software versions. Both scripts resolve paths from their source location.
+The exploratory analysis writes `results/training-eda.png`. The baseline comparison writes `results/baseline.json`, including split settings, fold scores and software versions. Baseline model settings are defined in `src/models.py`. Both scripts resolve paths from their source location.
 
 The tuning script searches 39 parameter combinations on the development folds and writes `results/tuning.json`. Run it before evaluation. The evaluation script fits the fixed baseline and selected settings on the development sample and writes `results/test.json` and `results/test-evaluation.png`. Customer-level test predictions are saved locally in `data/test_predictions.npz` for verification and the subgroup audit.
 

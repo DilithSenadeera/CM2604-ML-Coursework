@@ -25,7 +25,6 @@
   "reserved_rows": 1409,
   "models": {
     "KNN": {
-      "selected_index": 6,
       "selected": {
         "parameters": {
           "classifier__metric": "euclidean",
@@ -421,7 +420,6 @@
       ]
     },
     "Logistic regression": {
-      "selected_index": 0,
       "selected": {
         "parameters": {
           "classifier__C": 1.0
@@ -552,7 +550,6 @@
       ]
     },
     "Random forest": {
-      "selected_index": 5,
       "selected": {
         "parameters": {
           "classifier__max_depth": null,
