@@ -72,7 +72,6 @@ def main():
     print(f"CSV SHA-256: {sha256(DATA_FILE.read_bytes()).hexdigest()}")
     print(f"Shape: {customers.shape}. Unique IDs: {customers['customerID'].nunique()}.")
     print(f"Blank TotalCharges at import: {blank_total}. Zero-tenure rows: {customers['tenure'].eq(0).sum()}.")
-    print(f"Repeated complete rows: {customers.duplicated().sum()}.")
     no_internet = customers["InternetService"] == "No"
     inconsistent_addons = 0
     for column in INTERNET_ADDONS:

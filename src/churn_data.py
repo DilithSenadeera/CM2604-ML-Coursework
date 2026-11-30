@@ -21,12 +21,11 @@ CATEGORICAL_COLUMNS = [
 
 def load_data(path=DATA_FILE):
     """Return prepared customer records and the count of source charge blanks."""
-    raw = pd.read_csv(path, dtype=str, keep_default_na=False)
+    customers = pd.read_csv(path, dtype=str, keep_default_na=False)
     expected = set(NUMERIC_COLUMNS + AUDIT_COLUMNS + CATEGORICAL_COLUMNS + ["customerID", "Churn"])
-    if set(raw.columns) != expected:
+    if set(customers.columns) != expected:
         raise ValueError("CSV columns do not match the expected Kaggle dataset schema.")
 
-    customers = raw.copy()
     for column in customers.columns:
         customers[column] = customers[column].str.strip()
 
