@@ -6,36 +6,38 @@ Binary classification of telecommunications customer churn using KNN, logistic r
 
 | Folder | Contents |
 |---|---|
-| src | Dataset preparation, exploratory analysis and model evaluation scripts |
-| tests | Checks for metric calculations and preprocessing |
-| results | Exploratory figure and aggregate baseline results |
-| data | Local copy of the source dataset, excluded from Git |
+| src | Data preparation (`churn_data.py`), shared models (`models.py`) and the five pipeline scripts |
+| tests | Four automated checks: metric and threshold calculations, preprocessing isolation, baseline-first search grids and subgroup rates |
+| results | Exploratory and test figures, and aggregate baseline, tuning, test and subgroup results |
+| report | Coursework report, including all source code as text (Appendix A) |
+| data | Local copy of the source dataset and test predictions, excluded from Git |
 
 ## Setup
 
-Use Python 3.13. From the project directory in PowerShell, create a virtual environment and install the dependencies.
+Use Python 3.13. From the project directory in PowerShell, install the pinned dependencies (scikit-learn 1.9.1, pandas, NumPy and Matplotlib):
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Download version 1 of BlastChar's Telco Customer Churn dataset and extract `WA_Fn-UseC_-Telco-Customer-Churn.csv` into `data/`. The CSV has 7,043 rows and 21 columns. Its SHA-256 checksum is `88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a`. [Source dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+To keep them separate from other projects, create a virtual environment first with `python -m venv .venv`, then use `.\.venv\Scripts\python.exe` in place of `python` in every command.
+
+Download BlastChar's Telco Customer Churn dataset and extract `WA_Fn-UseC_-Telco-Customer-Churn.csv` into `data/`. The CSV has 7,043 rows and 21 columns. Its SHA-256 checksum is `88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a`. [Source dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
 
 ## Run the analysis
 
 ```powershell
-.\.venv\Scripts\python.exe src/eda.py
-.\.venv\Scripts\python.exe -W error -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe src/baseline.py
-.\.venv\Scripts\python.exe src/tune.py
-.\.venv\Scripts\python.exe src/evaluate.py
-.\.venv\Scripts\python.exe src/audit.py
+python src/eda.py
+python -W error -m unittest discover -s tests -v
+python src/baseline.py
+python src/tune.py
+python src/evaluate.py
+python src/audit.py
 ```
 
-The exploratory analysis writes `results/training-eda.png`. The baseline comparison writes `results/baseline.json`, including split settings, fold scores and software versions. Baseline model settings are defined in `src/models.py`. Both scripts resolve paths from their source location.
+The exploratory analysis writes `results/training-eda.png`. The baseline comparison writes `results/baseline.json`, including split settings, fold scores and software versions. Baseline model settings are defined in `src/models.py`. All scripts resolve paths from their source location, so they can be run from any folder.
 
-The tuning script searches 39 parameter combinations on the development folds and writes `results/tuning.json`. Run it before evaluation. The evaluation script fits the fixed baseline and selected settings on the development sample and writes `results/test.json` and `results/test-evaluation.png`. Customer-level test predictions are saved locally in `data/test_predictions.npz` for verification and the subgroup audit.
+The tuning script searches 39 parameter combinations on the development folds and writes `results/tuning.json`. Run the scripts in the order shown, because each step reads the previous step's results. The evaluation script fits the fixed baseline and selected settings on the development sample and writes `results/test.json` and `results/test-evaluation.png`. Customer-level test predictions are saved locally in `data/test_predictions.npz` for verification and the subgroup audit.
 
 ## Experimental method
 
@@ -47,7 +49,7 @@ Average precision is the primary comparison metric. Precision, recall, F1 and ac
 
 ## Held-out results
 
-The test sample contains 1,409 customers, including 374 churners. These results compare the six fixed settings.
+The test sample contains 1,409 customers, including 374 churners. These results compare the six fixed settings with a prior-probability dummy reference.
 
 | Model | Setting | Average precision | ROC AUC | Precision | Recall | F1 | Accuracy |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -57,8 +59,9 @@ The test sample contains 1,409 customers, including 374 churners. These results 
 | Logistic regression | Tuned | 0.632 | 0.841 | 0.650 | 0.551 | 0.596 | 0.802 |
 | Random forest | Baseline | 0.609 | 0.818 | 0.614 | 0.511 | 0.558 | 0.785 |
 | Random forest | Tuned | 0.652 | 0.843 | 0.679 | 0.497 | 0.574 | 0.804 |
+| Dummy (prior) | Reference | 0.265 | 0.500 | 0.000 | 0.000 | 0.000 | 0.735 |
 
-The nominated forest achieved the highest test average precision. Logistic regression achieved higher F1 and recall at the fixed threshold, which shows the trade-off between ranking quality and a particular contact rule. Its baseline and tuned results are identical because the search retained its baseline setting. The development AP difference between the forest and logistic regression was only 0.004, so this experiment supports a cautious comparison.
+The nominated forest achieved the highest test average precision. Logistic regression achieved higher F1 and recall at the fixed threshold, which shows the trade-off between ranking quality and a particular contact rule. Its baseline and tuned results are identical because the search retained its baseline setting. The development AP difference between the forest and logistic regression was only 0.0035, so this experiment supports a cautious comparison.
 
 ![Test ROC curves, precision-recall curves and nominated-model confusion matrix](results/test-evaluation.png)
 
@@ -97,6 +100,10 @@ The following is a proposed operational plan. It adapts the NIST framework's gov
 - The 11 zero-tenure charge replacements are assumptions. Verify billing semantics with the data owner and test sensitivity to alternative treatments on development data.
 - The small development AP difference between forest and logistic regression and the partial subgroup audit limit a strong model preference. Use additional customer samples to assess performance stability and error differences.
 - Churn prediction alone does not show that contacting a customer prevents cancellation. A controlled retention pilot should measure whether the intervention helps customers and improves retention.
+
+## Report
+
+The full coursework report is in `report/CM2604-Coursework-Report.docx`. It covers corpus preparation, methodology, evaluation criteria, results, ethics, limitations and further enhancements, with all source code in Appendix A. Use of generative AI (OpenAI Codex and Anthropic Claude) is acknowledged in Appendix B.
 
 ## Method references
 
